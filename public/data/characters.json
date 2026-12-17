@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T12:17:19.729Z",
+  "updatedAt": "2026-12-17T12:32:39.800Z",
   "characters": [
     {
       "id": "zarocks",
@@ -23,9 +23,9 @@
       "class": "Démoniste",
       "guild": null,
       "profileUpdated": "2026-12-17T12:17:19.729Z",
-      "image": "data/yesumya-177416bb3c154edc.png",
-      "imageKind": "main-raw",
-      "mediaUpdated": "2026-12-17T12:17:19.729Z"
+      "image": "data/yesumya-a4195670f14f4b87.png",
+      "imageKind": "main-sd-raw",
+      "mediaUpdated": "2026-12-17T12:32:39.800Z"
     },
     {
       "id": "iza",
@@ -36,9 +36,9 @@
       "class": "Paladin",
       "guild": null,
       "profileUpdated": "2026-12-17T12:17:19.729Z",
-      "image": "data/iza-0b8573ae0b7cd362.png",
-      "imageKind": "main-raw",
-      "mediaUpdated": "2026-12-17T12:17:19.729Z"
+      "image": "data/iza-ac255b36da0adad2.png",
+      "imageKind": "main-sd-raw",
+      "mediaUpdated": "2026-12-17T12:32:39.800Z"
     }
   ]
 }

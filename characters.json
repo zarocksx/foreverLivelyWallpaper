@@ -1,1 +1,19 @@
-[{"id":"zarocks","name":"Zarocks Psyco","slug":"zarocks-psyco"},{"id":"yesumya","name":"Yesumya Maccabées","slug":"yesumya-maccabées"},{"id":"iza","name":"Iza Mbi","slug":"iza-mbi"}]
+[
+  {
+    "id": "zarocks",
+    "name": "Zarocks Psyco",
+    "slug": "zarocks-psyco"
+  },
+  {
+    "id": "yesumya",
+    "name": "Yesumya Maccabées",
+    "slug": "yesumya-maccabées",
+    "imageKind": "main-sd-raw"
+  },
+  {
+    "id": "iza",
+    "name": "Iza Mbi",
+    "slug": "iza-mbi",
+    "imageKind": "main-sd-raw"
+  }
+]

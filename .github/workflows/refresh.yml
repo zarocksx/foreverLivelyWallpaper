@@ -1,5 +1,11 @@
 name: Refresh wallpaper
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - '!public/data/**'
+      - 'characters.json'
   workflow_dispatch:
   schedule:
     - cron: '17 * * * *'

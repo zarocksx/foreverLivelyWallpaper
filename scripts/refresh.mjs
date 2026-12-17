@@ -17,7 +17,32 @@ const output=await Promise.all(config.map(async c=>{
  const [profile,media]=await Promise.allSettled([get(''),get('/character-media')]);
  if(profile.status==='fulfilled'){const p=profile.value;Object.assign(entry,{level:p.level??null,race:label(p.race),class:label(p.character_class??p.playable_class),guild:label(p.guild),profileUpdated:now});}
  let imageOK=false;
- if(media.status==='fulfilled')try{const assets=media.value.assets||[];const asset=['main-raw','main','render','inset','avatar'].map(k=>assets.find(a=>a.key===k)).find(Boolean);if(!asset)throw Error('No supported render asset');const u=new URL(asset.value);if(u.protocol!=='https:'||!u.hostname.endsWith('.worldofwarcraft.com'))throw Error('Unexpected image host');const r=await request(u);const type=r.headers.get('content-type')||'';const ext=type.includes('png')?'png':type.includes('jpeg')?'jpg':type.includes('webp')?'webp':null;if(!ext)throw Error('Unexpected image format');const bytes=Buffer.from(await r.arrayBuffer());if(bytes.length>20000000)throw Error('Image too large');const hash=createHash('sha256').update(bytes).digest('hex').slice(0,16);const file=`${c.id}-${hash}.${ext}`;await writeFile(`${dir}/${file}`,bytes);Object.assign(entry,{image:`data/${file}`,imageKind:asset.key,mediaUpdated:now});imageOK=true;}catch(e){console.warn(c.id,'media:',e.message);}
+ if (media.status === 'fulfilled') try {
+   // A pinned model must not silently revert to a broken variant or a portrait.
+   const assets = media.value.assets || [];
+   const kinds = c.imageKind ? [c.imageKind] : ['main-raw', 'main-sd-raw'];
+   const asset = kinds.map(kind => assets.find(a => a.key === kind)).find(Boolean);
+   if (!asset) throw Error('Full-body render unavailable');
+   const u = new URL(asset.value);
+   if (u.protocol !== 'https:' || !u.hostname.endsWith('.worldofwarcraft.com')) {
+     throw Error('Unexpected image host');
+   }
+   const r = await request(u);
+   const bytes = Buffer.from(await r.arrayBuffer());
+   if (bytes.length > 20000000) throw Error('Image too large');
+   if (!r.headers.get('content-type')?.startsWith('image/png') ||
+       bytes.length < 45 || bytes.readUInt32BE(0) !== 0x89504e47 ||
+       bytes[25] !== 6 || bytes.toString('ascii', bytes.length - 8, bytes.length - 4) !== 'IEND') {
+     throw Error('Expected a complete RGBA PNG');
+   }
+   const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+   const file = c.id + '-' + hash + '.png';
+   await writeFile(dir + '/' + file, bytes);
+   Object.assign(entry, {image: 'data/' + file, imageKind: asset.key, mediaUpdated: now});
+   imageOK = true;
+ } catch (e) {
+   console.warn(c.id, 'media:', e.message);
+ }
  if(profile.status==='fulfilled'||imageOK)successes++;
  entry.stale=profile.status!=='fulfilled'||!imageOK;
  if(entry.stale)console.warn(c.id,'partial refresh; preserving previous data');
