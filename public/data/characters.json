@@ -1,0 +1,20 @@
+{
+  "updatedAt": null,
+  "characters": [
+    {
+      "id": "zarocks",
+      "name": "Zarocks Psyco",
+      "stale": true
+    },
+    {
+      "id": "yesumya",
+      "name": "Yesumya Maccabées",
+      "stale": true
+    },
+    {
+      "id": "iza",
+      "name": "Iza Mbi",
+      "stale": true
+    }
+  ]
+}
