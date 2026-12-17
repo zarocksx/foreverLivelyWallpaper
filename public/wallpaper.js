@@ -2,7 +2,9 @@ const party = document.querySelector('#party');
 const solo = party.dataset.solo;
 const root = new URL('.', document.currentScript.src);
 const toggle = document.querySelector('#toggle');
-const colors = { Chaman: '#0070DE', Démoniste: '#8788EE', Paladin: '#F48CBA' };
+const colors = { Chaman: '#0070DE', Chamane: '#0070DE', Démoniste: '#8788EE', Paladin: '#F48CBA',
+  Guerrier:'#C79C6E', Druide:'#FF7D0A', Mage:'#69CCF0', Prêtre:'#FFFFFF',
+  Voleur:'#FFF569', Chasseur:'#ABD473' };
 const views = new Map();
 const params = new URLSearchParams(location.search);
 const normalize = value => value.trim().normalize('NFC').toLowerCase().replace(/[-\s]+/g, ' ');
@@ -10,15 +12,43 @@ const normalize = value => value.trim().normalize('NFC').toLowerCase().replace(/
 function formation(characters) {
   if (solo) return characters.filter(c => c.id === solo);
   const available = new Set(characters);
+  const requested = new Set();
   const slots = ['p1', 'p2', 'p3'].map(key => {
     const name = normalize(params.get(key) || '');
     if (!name) return;
     const match = characters.find(c => [normalize(c.name), normalize(c.id)].includes(name));
     if (match && available.delete(match)) return match;
-    console.warn('Personnage absent ou déjà sélectionné', name);
+    if (!match && name.includes(' ') && !requested.has(name)) {
+      requested.add(name);
+      return {id:'eu:'+name, lookup:name, name};
+    }
   });
   const remaining = available.values();
-  return slots.map(c => c ?? remaining.next().value).filter(Boolean);
+  return slots.map(c => c ?? remaining.next().value);
+}
+
+// Blizzard keeps the same PNG URL when equipment changes. Revalidate it
+// hourly and compare the content before replacing a visible character.
+async function resolveProfile(c) {
+  const {slugFor} = await import(new URL('armory.mjs', root));
+  const slug = slugFor(c.lookup);
+  const endpoint = new URL('/character', location.origin === 'http://127.0.0.1:8221'
+    ? location.origin : 'https://forever-eu-armory.zarocksx.workers.dev');
+  endpoint.searchParams.set('name', slug);
+  const res = await fetch(endpoint, {credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(22000)});
+  if (!res.ok) throw Error('Profil indisponible');
+  const profile = await res.json();
+  if (slugFor(profile.name) !== slug ||
+      !/^https:\/\/render\.worldofwarcraft\.com\/forever-eu\/character\/(?:\d+\/)+\d+-main(?:-sd)?-raw\.png$/.test(profile.image)) {
+    throw Error('Profil inattendu');
+  }
+  const r = await fetch(profile.image, {cache:'no-cache', redirect:'error', credentials:'omit',
+    signal:AbortSignal.timeout(20000)});
+  if (!r.ok || !r.headers.get('content-type')?.startsWith('image/png')) throw Error('Image non disponible');
+  const blob = await r.blob();
+  if (blob.size > 20000000) throw Error('Image trop grande');
+  const hash = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+  return {...profile, image:Array.from(new Uint8Array(hash)).join('-'), blob};
 }
 
 // Scan once per new asset. Keep the original pixels, including translucent weapon effects.
@@ -73,27 +103,46 @@ function createView(id) {
 async function update(c, index) {
   const view = views.get(c.id) ?? createView(c.id);
   view.el.dataset.slot = index + 1;
+  if (c.lookup) {
+    if (view.retryAt > Date.now()) return;
+    view.retryAt = Date.now() + 300000;
+    try {
+      c = await resolveProfile(c);
+    } catch (error) {
+      if (!view.image) {
+        view.name.textContent = c.name;
+        view.meta.textContent = 'Profil EU indisponible';
+      }
+      console.warn(error.message);
+      return;
+    }
+  }
   view.name.textContent = c.name;
   const label = document.createElement('span');
   label.textContent = c.class;
   label.style.setProperty('--class', colors[c.class] ?? '#dfbb84');
   view.meta.replaceChildren(c.level == null ? '' : 'Niv. ' + c.level);
   if (c.class) view.meta.append(label);
+  if (c.blob && c.image === view.image) view.retryAt = Date.now() + 3600000;
   if (!c.image || c.image === view.image || ['avatar', 'inset'].includes(c.imageKind)) return;
 
   try {
     const img = new Image();
+    if (!c.blob && new URL(c.image, root).origin !== location.origin) img.crossOrigin = 'anonymous';
+    const source = c.blob ? URL.createObjectURL(c.blob) : new URL(c.image, root);
     const timeout = setTimeout(() => img.removeAttribute('src'), 30000);
     try {
-      img.src = new URL(c.image, root);
+      img.src = source;
       await img.decode();
     } finally {
       clearTimeout(timeout);
+      if (c.blob) URL.revokeObjectURL(source);
     }
     const next = cutout(img);
     const previous = view.el.querySelector('canvas');
     view.el.append(next);
     view.image = c.image;
+    if (c.blob) view.retryAt = Date.now() + 3600000;
     if (previous) {
       const fade = previous.animate([{ opacity: 1 }, { opacity: 0 }], {
         duration: 800,
@@ -127,6 +176,7 @@ async function equipment() {
 }
 
 let busy = false;
+let lastProfiles = [];
 let timer;
 async function refresh() {
   if (busy || document.hidden) return;
@@ -134,20 +184,29 @@ async function refresh() {
   clearTimeout(timer);
   try {
     if (solo) equipment().catch(() => console.warn('Équipement indisponible'));
-    const response = await fetch(new URL('data/characters.json?t=' + Date.now(), root), {
+    const catalogue = location.origin === 'http://127.0.0.1:8221'
+      ? 'https://zarocksx.github.io/foreverLivelyWallpaper/data/characters.json'
+      : new URL('data/characters.json', root).href;
+    let data = await fetch(catalogue + '?t=' + Date.now(), {
       cache: 'no-store', signal: AbortSignal.timeout(30000)
-    });
-    if (!response.ok) throw Error('HTTP ' + response.status);
-    const data = await response.json();
-    const selected = formation(data.characters);
+    }).then(r => r.ok ? r.json() : null).catch(() => null);
+    let base = new URL('../',catalogue);
+    if (!data && !lastProfiles.length && base.origin !== location.origin) {
+      base = root;
+      data = await fetch(new URL('data/characters.json', root)).then(r=>r.json()).catch(()=>null);
+    }
+    if (data?.characters?.length) {
+      lastProfiles = data.characters.map(c => ({...c, image:c.image && new URL(c.image, base).href}));
+    }
+    const selected = formation(lastProfiles);
     if (!selected.length) return;
     for (const [id, view] of views) {
-      if (!selected.some(c => c.id === id)) {
+      if (!selected.some(c => c?.id === id)) {
         view.el.remove();
         views.delete(id);
       }
     }
-    await Promise.all(selected.map(update));
+    await Promise.all(selected.map((c, i) => c && update(c, i)));
   } catch {
     console.warn('Synchronisation indisponible, dernier affichage conservé');
   } finally {

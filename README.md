@@ -16,11 +16,29 @@ Après déploiement, ajouter par exemple cette adresse dans Lively pour placer I
 `https://zarocksx.github.io/foreverLivelyWallpaper/?p1=Iza+Mbi&p2=Yesumya+Maccab%C3%A9es&p3=Zarocks+Psyco&immersion=1`
 
 - `p1` désigne le premier plan, `p2` la gauche et `p3` la droite. Utiliser un nom complet avec ses accents ou son identifiant interne. Les espaces peuvent être remplacés par des signes +.
-- Les places libres, inconnues ou en double sont complétées dans l’ordre des profils synchronisés. Sans paramètres, le premier profil est devant.
+- Les places libres ou en double sont complétées dans l’ordre des profils par défaut. Sans paramètres, le premier profil est devant.
 - `immersion=1` masque les légendes dès le chargement. Le losange apparaît au survol du coin inférieur gauche.
-- GitHub Pages sert un catalogue statique. Pour ajouter un personnage EU, compléter le fichier `characters.json` à la racine avec un identifiant unique en lettres minuscules, le nom et le slug, puis lancer Refresh wallpaper sur la branche mise à jour. Les noms dans l’URL ne déclenchent aucun appel Blizzard.
+- Les noms complets hors catalogue sont recherchés automatiquement. Pour afficher Judgement Judy devant, par exemple, remplacer la valeur de `p1` par `Judgement+Judy`. Seuls les profils publics Forever EU disposant d’un rendu en pied sont affichables. Si le profil est introuvable, la place reste libre et le motif apparaît hors immersion.
+
+## Profils à la demande sur GitHub Pages
+
+Les trois profils par défaut continuent de passer par GitHub Actions. Pour chaque autre personnage, le navigateur envoie son nom au Worker `forever-eu-armory.zarocksx.workers.dev`, qui lit la fiche publique EU de Blizzard. Le navigateur charge le PNG directement depuis le serveur de rendu Blizzard. Aucune clé OAuth n’est requise par le Worker. Les équipements apparaissent lorsque Blizzard met à jour son image. Le contrôle a lieu toutes les heures quand le fond est visible. En cas d’échec, la dernière image affichée reste en place et une nouvelle tentative a lieu au prochain contrôle.
+
+Le format de l’armurerie peut changer. Pour tester le relais, exécuter `node --test scripts/lookup.test.mjs`. Après modification du relais ou du lecteur de fiches, lancer `npx wrangler deploy` depuis la racine avec le compte Cloudflare du projet. Les changements sur GitHub Pages et le déploiement du Worker sont indépendants.
 
 ## Local
+
+### Profils EU à la demande
+
+Avec Node 22+, lancer `Lancer-Forever.cmd` ou `node scripts/serve.mjs` depuis la racine. Utiliser cette URL dans Lively et modifier les noms complets à volonté.
+
+`http://127.0.0.1:8221/?p1=Zarocks+Psyco&p2=Yesumya+Maccab%C3%A9es&p3=Iza+Mbi&immersion=1`
+
+Le serveur écoute uniquement sur ce PC. Les trois profils par défaut utilisent les données synchronisées par GitHub Pages et disposent d’une copie locale de secours. Les autres noms complets sont recherchés sur l’armurerie publique EU de Blizzard. Les fiches et les PNG sont vérifiés toutes les heures quand le fond est visible. Un échec conserve la dernière image affichée et entraîne une nouvelle tentative au prochain contrôle. Sans premier rendu disponible, la place reste libre. Retirer `immersion=1` pour voir le message d’erreur.
+
+Ce mode local est facultatif. Seule l’adresse en 127.0.0.1 nécessite de relancer le serveur après un redémarrage.
+
+### Aperçu statique
 `python -m http.server 8000 --directory public` puis http://localhost:8000. Pour actualiser localement, définir les deux variables d'environnement OAuth et lancer `node scripts/refresh.mjs` depuis la racine (Node 22+). Ne jamais mettre les secrets dans le dépôt. Le navigateur vérifie les mises à jour toutes les 5 minutes et au retour sur la page. Le bouton ◆ masque les informations. Les images précédentes sont conservées si une requête échoue ; si tout échoue le déploiement précédent est conservé. Le dépôt public expose uniquement les données publiques des personnages, pas les secrets. Attention : les fichiers de cache restent dans l'historique Git ; à long terme préférer un cache sur une branche dédiée ou une autre stratégie de stockage.
 
 ## Limites
