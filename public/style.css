@@ -23,6 +23,10 @@ main {
 }
 
 #room { background: url(horde.png) center / 100% 100% }
+#room.bastion { background-image: url(bastion.webp) }
+.cloth { top: 0 }
+.bastion .fire { bottom: 39% }
+.bastion .clouds { opacity: .58 }
 #room::after {
   content: "";
   background:
