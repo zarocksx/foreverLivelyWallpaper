@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-12-20T01:09:16.848Z",
+  "updatedAt": "2026-12-20T06:33:22.738Z",
   "characters": [
     {
       "id": "zarocks",
       "name": "Zarocks Psyco",
       "stale": false,
-      "level": 49,
+      "level": 50,
       "race": "Éolide sculpte-vents",
       "class": "Chaman",
       "guild": null,
-      "profileUpdated": "2026-12-20T01:09:16.848Z",
+      "profileUpdated": "2026-12-20T06:33:22.738Z",
       "image": "data/zarocks-bdb11b23199f7d3d.png",
       "imageKind": "main-raw",
-      "mediaUpdated": "2026-12-20T01:09:16.848Z"
+      "mediaUpdated": "2026-12-20T06:33:22.738Z"
     },
     {
       "id": "yesumya",
@@ -22,10 +22,10 @@
       "race": "Mort-vivant",
       "class": "Démoniste",
       "guild": null,
-      "profileUpdated": "2026-12-20T01:09:16.848Z",
+      "profileUpdated": "2026-12-20T06:33:22.738Z",
       "image": "data/yesumya-a4195670f14f4b87.png",
       "imageKind": "main-sd-raw",
-      "mediaUpdated": "2026-12-20T01:09:16.848Z"
+      "mediaUpdated": "2026-12-20T06:33:22.738Z"
     },
     {
       "id": "iza",
@@ -35,10 +35,10 @@
       "race": "Mort-vivant",
       "class": "Paladin",
       "guild": null,
-      "profileUpdated": "2026-12-20T01:09:16.848Z",
+      "profileUpdated": "2026-12-20T06:33:22.738Z",
       "image": "data/iza-eba2a0d895fbf4a3.png",
       "imageKind": "main-sd-raw",
-      "mediaUpdated": "2026-12-20T01:09:16.848Z"
+      "mediaUpdated": "2026-12-20T06:33:22.738Z"
     }
   ]
 }
