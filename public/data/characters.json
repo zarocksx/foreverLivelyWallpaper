@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T18:00:18.027Z",
+  "updatedAt": "2026-12-22T23:15:13.096Z",
   "characters": [
     {
       "id": "zarocks",
@@ -9,36 +9,36 @@
       "race": "Éolide sculpte-vents",
       "class": "Chaman",
       "guild": null,
-      "profileUpdated": "2026-12-22T18:00:18.027Z",
-      "image": "data/zarocks-0e89290800d569bd.png",
+      "profileUpdated": "2026-12-22T23:15:13.096Z",
+      "image": "data/zarocks-1c85f2e584b3e8f9.png",
       "imageKind": "main-raw",
-      "mediaUpdated": "2026-12-22T18:00:18.027Z"
+      "mediaUpdated": "2026-12-22T23:15:13.096Z"
     },
     {
       "id": "yesumya",
       "name": "Yesumya Maccabées",
       "stale": false,
-      "level": 32,
+      "level": 33,
       "race": "Mort-vivant",
       "class": "Démoniste",
       "guild": null,
-      "profileUpdated": "2026-12-22T18:00:18.027Z",
+      "profileUpdated": "2026-12-22T23:15:13.096Z",
       "image": "data/yesumya-a4195670f14f4b87.png",
       "imageKind": "main-sd-raw",
-      "mediaUpdated": "2026-12-22T18:00:18.027Z"
+      "mediaUpdated": "2026-12-22T23:15:13.096Z"
     },
     {
       "id": "iza",
       "name": "Iza Mbi",
       "stale": false,
-      "level": 32,
+      "level": 33,
       "race": "Mort-vivant",
       "class": "Paladin",
       "guild": null,
-      "profileUpdated": "2026-12-22T18:00:18.027Z",
-      "image": "data/iza-eba2a0d895fbf4a3.png",
+      "profileUpdated": "2026-12-22T23:15:13.096Z",
+      "image": "data/iza-ccfe5ba67993064c.png",
       "imageKind": "main-sd-raw",
-      "mediaUpdated": "2026-12-22T18:00:18.027Z"
+      "mediaUpdated": "2026-12-22T23:15:13.096Z"
     }
   ]
 }
