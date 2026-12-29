@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T12:44:44.534Z",
+  "updatedAt": "2026-12-29T20:50:38.261Z",
   "characters": [
     {
       "id": "zarocks",
@@ -9,10 +9,10 @@
       "race": "Éolide sculpte-vents",
       "class": "Chaman",
       "guild": null,
-      "profileUpdated": "2026-12-29T12:44:44.534Z",
+      "profileUpdated": "2026-12-29T20:50:38.261Z",
       "image": "data/zarocks-94cc8d1cf883dd34.png",
       "imageKind": "main-raw",
-      "mediaUpdated": "2026-12-29T12:44:44.534Z"
+      "mediaUpdated": "2026-12-29T20:50:38.261Z"
     },
     {
       "id": "yesumya",
@@ -22,10 +22,10 @@
       "race": "Mort-vivant",
       "class": "Démoniste",
       "guild": null,
-      "profileUpdated": "2026-12-29T12:44:44.534Z",
+      "profileUpdated": "2026-12-29T20:50:38.261Z",
       "image": "data/yesumya-92945eaa61c91d4a.png",
       "imageKind": "main-sd-raw",
-      "mediaUpdated": "2026-12-29T12:44:44.534Z"
+      "mediaUpdated": "2026-12-29T20:50:38.261Z"
     },
     {
       "id": "iza",
@@ -35,10 +35,10 @@
       "race": "Mort-vivant",
       "class": "Paladin",
       "guild": null,
-      "profileUpdated": "2026-12-29T12:44:44.534Z",
+      "profileUpdated": "2026-12-29T20:50:38.261Z",
       "image": "data/iza-38a7397c357e8783.png",
       "imageKind": "main-sd-raw",
-      "mediaUpdated": "2026-12-29T12:44:44.534Z"
+      "mediaUpdated": "2026-12-29T20:50:38.261Z"
     }
   ]
 }
